@@ -96,22 +96,23 @@ class _ManageInventoryState extends State<ManageInventory> {
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
             return const Center(child: Text('No data here'));
           }
-          return ListView.builder(
-            itemCount: snapshot.data!.docs.length,
-            itemBuilder: (context, index) {
-              var doc = snapshot.data!.docs[index];
-              var data = doc.data();
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ListView.builder(
+              itemCount: snapshot.data!.docs.length,
+              itemBuilder: (context, index) {
+                var doc = snapshot.data!.docs[index];
+                var data = doc.data();
 
-              bool isAvailable =
-                  data['Availability'] ?? false; // Default to true if not set
+                bool isAvailable =
+                    data['Availability'] ?? false; // Default to true if not set
 
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Card(
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 8.0),
                   elevation: 8.0,
                   color: Colors.grey[100],
                   child: Padding(
-                    padding: const EdgeInsets.all(12.0),
+                    padding: const EdgeInsets.all(16.0),
                     child: DefaultTextStyle(
                       style: const TextStyle(
                           fontSize: 12,
@@ -123,7 +124,7 @@ class _ManageInventoryState extends State<ManageInventory> {
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           Wrap(
-                            spacing: 150,
+                            spacing: 10.0,
                             children: [
                               Text(
                                 'Crop Name: ${data['Name']}',
@@ -145,7 +146,6 @@ class _ManageInventoryState extends State<ManageInventory> {
                           Text('Location: ${data['Location']}'),
                           Text('Delivery Type: ${data['Delivery Type']}'),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Text(
                                 'Stock Available:',
@@ -174,9 +174,9 @@ class _ManageInventoryState extends State<ManageInventory> {
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         },
       ),
