@@ -1,3 +1,4 @@
+import 'package:farmlink/schedule_delivery.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -60,6 +61,16 @@ class _AssignDeliveriesState extends State<AssignDeliveries> {
     return {};
   }
 
+  void scheduleDelivery() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ScheduleDelivery(deliveryAgentID: deliveryAgentID),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,27 +101,28 @@ class _AssignDeliveriesState extends State<AssignDeliveries> {
 
           var agentDetails = snapshot.data!; // Delivery agent data
 
-          return ListView.builder(
-            itemCount: 1, // Only one delivery agent is fetched
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Card(
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ListView.builder(
+              itemCount: 1, // Only one delivery agent is fetched
+              itemBuilder: (context, index) {
+                return Card(
                   elevation: 8.0,
                   color: Colors.grey[100],
-                  child: Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: DefaultTextStyle(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(16),
+                    title: Text('Agent Name: ${agentDetails['agentName']}',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    subtitle: DefaultTextStyle(
                       style: const TextStyle(
                           fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.normal,
                           fontFamily: 'Roboto',
                           color: Colors.black),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          Text('Agent Name: ${agentDetails['agentName']}',
-                              style: Theme.of(context).textTheme.bodyMedium),
                           const SizedBox(
                             height: 3,
                           ),
@@ -138,7 +150,7 @@ class _AssignDeliveriesState extends State<AssignDeliveries> {
                                       color: Colors.white,
                                     ),
                                   ),
-                                  onPressed: () {},
+                                  onPressed: scheduleDelivery,
                                   backgroundColor:
                                       Theme.of(context).colorScheme.secondary),
                               ActionChip(
@@ -159,9 +171,9 @@ class _AssignDeliveriesState extends State<AssignDeliveries> {
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         },
       ),
