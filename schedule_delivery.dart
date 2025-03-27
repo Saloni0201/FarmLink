@@ -3,20 +3,34 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'custom_widgets.dart';
 
 class ScheduleDelivery extends StatefulWidget {
-  const ScheduleDelivery({super.key});
+  final String? deliveryAgentID;
+
+  const ScheduleDelivery({super.key, required this.deliveryAgentID});
 
   @override
   State<ScheduleDelivery> createState() => _ScheduleDeliveryState();
 }
 
 class _ScheduleDeliveryState extends State<ScheduleDelivery> {
+  List<String> paymentStatus = ['Pending', 'Paid'];
+
   final nameController = TextEditingController();
   final contactController = TextEditingController();
   final addressController = TextEditingController();
   final orderIDController = TextEditingController();
+  final totalAmountController = TextEditingController();
   final dateController = TextEditingController();
   final formKey = GlobalKey<FormState>();
   bool isLoading = false;
+
+  String? paymentStatusValue;
+
+  // Setting Default Values
+  @override
+  void initState() {
+    super.initState();
+    paymentStatusValue = paymentStatus[0];
+  }
 
   Future<void> _pickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -38,10 +52,13 @@ class _ScheduleDeliveryState extends State<ScheduleDelivery> {
       });
       try {
         await FirebaseFirestore.instance.collection('Deliveries').add({
+          'Delivery Agent ID': widget.deliveryAgentID,
           'Order ID': orderIDController.text.trim(),
           'Home Address': addressController.text.trim(),
           'Customer Name': nameController.text.trim(),
           'Contact Number': contactController.text.trim(),
+          'Payment Status': paymentStatusValue,
+          'Total Amount': totalAmountController.text.trim(),
           'Delivery Date': dateController.text.trim(),
         });
 
@@ -122,6 +139,25 @@ class _ScheduleDeliveryState extends State<ScheduleDelivery> {
                   ),
                   CustomFormField(
                       controller: orderIDController, placeholder: 'Order ID'),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  CustomDropdown(
+                    label: 'Payment Status',
+                    value: paymentStatusValue,
+                    items: paymentStatus,
+                    onChanged: (newValue) {
+                      setState(() {
+                        paymentStatusValue = newValue;
+                      });
+                    },
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  CustomFormField(
+                      controller: totalAmountController,
+                      placeholder: 'Total Amount'),
                   const SizedBox(
                     height: 20,
                   ),
