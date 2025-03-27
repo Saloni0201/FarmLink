@@ -85,35 +85,39 @@ class _ManageOrdersState extends State<ManageOrders> {
             return const Center(child: Text('No orders available'));
           }
 
-          return ListView.builder(
-            itemCount: snapshot.data!.docs.length,
-            itemBuilder: (context, index) {
-              var orderData = snapshot.data!.docs[index].data();
-              var orderId = snapshot.data!.docs[index].id;
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ListView.builder(
+              itemCount: snapshot.data!.docs.length,
+              itemBuilder: (context, index) {
+                var orderData = snapshot.data!.docs[index].data();
+                var orderId = snapshot.data!.docs[index].id;
 
-              return FutureBuilder(
-                future: fetchOrderDetails(
-                    orderData['Product ID'], orderData['User ID']),
-                builder: (context, orderSnapshot) {
-                  if (orderSnapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+                return FutureBuilder(
+                  future: fetchOrderDetails(
+                      orderData['Product ID'], orderData['User ID']),
+                  builder: (context, orderSnapshot) {
+                    if (orderSnapshot.connectionState ==
+                        ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
 
-                  if (!orderSnapshot.hasData || orderSnapshot.data!.isEmpty) {
-                    return const Center(
-                        child: Text('Error loading order details'));
-                  }
+                    if (!orderSnapshot.hasData || orderSnapshot.data!.isEmpty) {
+                      return const Center(
+                          child: Text('Error loading order details'));
+                    }
 
-                  var orderDetails = orderSnapshot.data!;
-                  return OrderCard(
-                    orderDetails: orderDetails,
-                    orderData: orderData,
-                    orderId: orderId,
-                  );
-                },
-              );
-            },
+                    var orderDetails = orderSnapshot.data!;
+
+                    return OrderCard(
+                      orderDetails: orderDetails,
+                      orderData: orderData,
+                      orderId: orderId,
+                    );
+                  },
+                );
+              },
+            ),
           );
         },
       ),
@@ -135,41 +139,39 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Card(
-        elevation: 8.0,
-        color: Colors.grey[100],
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: DefaultTextStyle(
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.normal,
-                fontFamily: 'Roboto',
-                color: Colors.black),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Wrap(
-                  spacing: 160,
-                  children: [
-                    Text('Order Name: ${orderDetails['productName']}',
-                        style: Theme.of(context).textTheme.bodyMedium),
-                    const Icon(Icons.more_vert, color: Colors.grey, size: 16),
-                  ],
-                ),
-                Text('Order ID:  $orderId'), // Display the Order ID
-                Text('Quantity: ${orderData['Quantity Ordered']} kg'),
-                Text('Ordered By: ${orderDetails['userName']}'),
-                Text('Contact Number: ${orderDetails['userContact']}'),
-                Text('Delivery Address: ${orderDetails['userAddress']}'),
-                Text('Payment Status: ${orderData['Payment Status']}'),
-                Text('Payment Mode: ${orderData['Payment Mode']}'),
-                Text('Delivery Status: ${orderData['Delivery Status']}'),
-              ],
-            ),
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8.0),
+      elevation: 8.0,
+      color: Colors.grey[100],
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: DefaultTextStyle(
+          style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.normal,
+              fontFamily: 'Roboto',
+              color: Colors.black),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Wrap(
+                spacing: 10,
+                children: [
+                  Text('Order Name: ${orderDetails['productName']}',
+                      style: Theme.of(context).textTheme.bodyMedium),
+                  const Icon(Icons.more_vert, color: Colors.grey, size: 16),
+                ],
+              ),
+              Text('Order ID:  $orderId'), // Display the Order ID
+              Text('Quantity: ${orderData['Quantity Ordered']} kg'),
+              Text('Ordered By: ${orderDetails['userName']}'),
+              Text('Contact Number: ${orderDetails['userContact']}'),
+              Text('Delivery Address: ${orderDetails['userAddress']}'),
+              Text('Payment Status: ${orderData['Payment Status']}'),
+              Text('Payment Mode: ${orderData['Payment Mode']}'),
+              Text('Delivery Status: ${orderData['Delivery Status']}'),
+            ],
           ),
         ),
       ),
