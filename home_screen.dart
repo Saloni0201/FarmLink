@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(Icons.edit),
                             title: Text(
                               "Edit Profile",
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
                         value: "Cart",
@@ -167,36 +167,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(Icons.shopping_cart),
                             title: Text(
                               "Cart",
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
                         value: "Manage Orders",
                         child: ListTile(
                             leading: const Icon(Icons.edit),
                             title: Text("Manage Orders",
-                                style:
-                                    Theme.of(context).textTheme.titleSmall))),
+                                style: Theme.of(context).textTheme.bodySmall))),
                     PopupMenuItem(
                         value: "Manage Inventory",
                         child: ListTile(
                             leading: const Icon(Icons.edit),
                             title: Text("Manage Inventory",
-                                style:
-                                    Theme.of(context).textTheme.titleSmall))),
+                                style: Theme.of(context).textTheme.bodySmall))),
                     PopupMenuItem(
                         value: "Add Product",
                         child: ListTile(
                             leading: const Icon(Icons.add),
                             title: Text("Add Product",
-                                style:
-                                    Theme.of(context).textTheme.titleSmall))),
+                                style: Theme.of(context).textTheme.bodySmall))),
                     PopupMenuItem(
                         value: "Logout",
                         child: ListTile(
                             leading: const Icon(Icons.logout),
                             title: Text("Logout",
-                                style:
-                                    Theme.of(context).textTheme.titleSmall))),
+                                style: Theme.of(context).textTheme.bodySmall))),
                   ];
                 } else {
                   // Only show Edit Profile and Logout for non-Vendor users
@@ -207,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(Icons.edit),
                             title: Text(
                               "Edit Profile",
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
                         value: "Cart",
@@ -215,15 +211,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(Icons.shopping_cart),
                             title: Text(
                               "Cart",
-                              style: Theme.of(context).textTheme.titleSmall,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
                         value: "Logout",
                         child: ListTile(
                             leading: const Icon(Icons.logout),
                             title: Text("Logout",
-                                style:
-                                    Theme.of(context).textTheme.titleSmall))),
+                                style: Theme.of(context).textTheme.bodySmall))),
                   ];
                 }
               },
@@ -254,71 +249,75 @@ class _HomeScreenState extends State<HomeScreen> {
             return name.contains(searchQuery) || category.contains(searchQuery);
           }).toList();
 
-          return GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-            ),
-            itemCount: filteredDocs.length,
-            itemBuilder: (context, index) {
-              var data = filteredDocs[index].data() as Map<String, dynamic>;
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+              ),
+              itemCount: filteredDocs.length,
+              itemBuilder: (context, index) {
+                var data = filteredDocs[index].data() as Map<String, dynamic>;
 
-              return Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Card(
-                  elevation: 8,
-                  color: Colors.grey[100],
-                  child: DefaultTextStyle(
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Roboto',
-                      color: Colors.black,
-                    ),
-                    child: Column(
-                      children: [
-                        const Spacer(flex: 2),
-                        Text(data['Name'] ?? 'No name'),
-                        const Spacer(flex: 1),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 4.0,
-                          children: [
-                            const Text('Stock Available:'),
-                            Text(data['Stock Available']?.toString() ?? 'N/A'),
-                          ],
-                        ),
-                        const Spacer(flex: 1),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 4.0,
-                          children: [
-                            const Text('Price [per kg]:'),
-                            Text('Rs. ${data['Price']?.toString() ?? "N/A"}'),
-                          ],
-                        ),
-                        const Spacer(flex: 1),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(50, 25),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14.0, vertical: 10.0),
-                            backgroundColor:
-                                Theme.of(context).colorScheme.secondary,
-                            foregroundColor: Colors.white,
+                return Padding(
+                  padding: const EdgeInsets.all(4.0),
+                  child: Card(
+                    elevation: 8,
+                    color: Colors.grey[100],
+                    child: DefaultTextStyle(
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        fontFamily: 'Roboto',
+                        color: Colors.black,
+                      ),
+                      child: Column(
+                        children: [
+                          const Spacer(flex: 2),
+                          Text(data['Name'] ?? 'No name'),
+                          const Spacer(flex: 1),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 4.0,
+                            children: [
+                              const Text('Stock Available:'),
+                              Text(
+                                  data['Stock Available']?.toString() ?? 'N/A'),
+                            ],
                           ),
-                          onPressed: () => viewDetails(data),
-                          child: const Text(
-                            'View Details',
-                            style: TextStyle(fontSize: 10),
+                          const Spacer(flex: 1),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 4.0,
+                            children: [
+                              const Text('Price [per kg]:'),
+                              Text('Rs. ${data['Price']?.toString() ?? "N/A"}'),
+                            ],
                           ),
-                        ),
-                        const Spacer(flex: 2),
-                      ],
+                          const Spacer(flex: 1),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              minimumSize: const Size(50, 25),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14.0, vertical: 10.0),
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.secondary,
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => viewDetails(data),
+                            child: const Text(
+                              'View Details',
+                              style: TextStyle(fontSize: 10),
+                            ),
+                          ),
+                          const Spacer(flex: 2),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         },
       ),
