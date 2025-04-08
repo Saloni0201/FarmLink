@@ -2,6 +2,7 @@ import 'product_details.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:farmlink/manage_notifications.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,10 +16,18 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isSearching = false;
   String profileType = 'N/A';
 
+  NotificationServices notificationServices = NotificationServices();
+
   @override
   void initState() {
     super.initState();
     fetchUserRole();
+    notificationServices.requestNotificationPermission();
+    notificationServices.getDeviceToken().then((value) {
+      print(value);
+    });
+    notificationServices.firebaseInit();
+    notificationServices.isTokenRefreshed();
   }
 
   Future<void> fetchUserRole() async {
@@ -67,6 +76,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void addProduct() {
     Navigator.pushNamed(context, '/add product');
+  }
+
+  void verifyDeliveryAgent() {
+    Navigator.pushNamed(context, '/verify delivery agent');
+  }
+
+  void viewAssignedDeliveries() {
+    Navigator.pushNamed(context, '/view assigned deliveries');
+  }
+
+  void orderHistory() {
+    Navigator.pushNamed(context, '/order history');
+  }
+
+  void assignDelivery() {
+    Navigator.pushNamed(context, '/assign delivery');
   }
 
   Future<void> _signOut() async {
@@ -144,11 +169,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (value == "Logout") {
                   _signOut();
                 }
+                if (value == "Order History") {
+                  orderHistory();
+                }
+                if (value == "Verify Your Connection") {
+                  verifyDeliveryAgent();
+                }
+                if (value == "View Assigned Deliveries") {
+                  viewAssignedDeliveries();
+                }
+                if (value == "Assign Delivery") {
+                  assignDelivery();
+                }
               },
               icon: const Icon(
                 Icons.person,
                 color: Colors.white,
-                size: 18,
               ),
               itemBuilder: (context) {
                 if (profileType == 'Vendor') {
@@ -170,6 +206,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
+                        value: "Order History",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "Order History",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
                         value: "Manage Orders",
                         child: ListTile(
                             leading: const Icon(Icons.edit),
@@ -180,6 +224,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: ListTile(
                             leading: const Icon(Icons.edit),
                             title: Text("Manage Inventory",
+                                style: Theme.of(context).textTheme.bodySmall))),
+                    PopupMenuItem(
+                        value: "Assign Delivery",
+                        child: ListTile(
+                            leading: const Icon(Icons.add),
+                            title: Text("Assign Delivery",
                                 style: Theme.of(context).textTheme.bodySmall))),
                     PopupMenuItem(
                         value: "Add Product",
@@ -194,8 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             title: Text("Logout",
                                 style: Theme.of(context).textTheme.bodySmall))),
                   ];
-                } else {
-                  // Only show Edit Profile and Logout for non-Vendor users
+                } else if (profileType == 'Delivery Agent') {
                   return [
                     PopupMenuItem(
                         value: "Edit Profile",
@@ -211,6 +260,63 @@ class _HomeScreenState extends State<HomeScreen> {
                             leading: const Icon(Icons.shopping_cart),
                             title: Text(
                               "Cart",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "Order History",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "Order History",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "Verify Your Connection",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "Verify Your Connection",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "View Assigned Deliveries",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "View Assigned Deliveries",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "Logout",
+                        child: ListTile(
+                            leading: const Icon(Icons.logout),
+                            title: Text("Logout",
+                                style: Theme.of(context).textTheme.bodySmall))),
+                  ];
+                } else {
+                  return [
+                    PopupMenuItem(
+                        value: "Edit Profile",
+                        child: ListTile(
+                            leading: const Icon(Icons.edit),
+                            title: Text(
+                              "Edit Profile",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "Cart",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "Cart",
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ))),
+                    PopupMenuItem(
+                        value: "Order History",
+                        child: ListTile(
+                            leading: const Icon(Icons.shopping_cart),
+                            title: Text(
+                              "Order History",
                               style: Theme.of(context).textTheme.bodySmall,
                             ))),
                     PopupMenuItem(
@@ -250,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }).toList();
 
           return Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(12.0),
             child: GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
@@ -259,60 +365,56 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index) {
                 var data = filteredDocs[index].data() as Map<String, dynamic>;
 
-                return Padding(
-                  padding: const EdgeInsets.all(4.0),
-                  child: Card(
-                    elevation: 8,
-                    color: Colors.grey[100],
-                    child: DefaultTextStyle(
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Roboto',
-                        color: Colors.black,
-                      ),
-                      child: Column(
-                        children: [
-                          const Spacer(flex: 2),
-                          Text(data['Name'] ?? 'No name'),
-                          const Spacer(flex: 1),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 4.0,
-                            children: [
-                              const Text('Stock Available:'),
-                              Text(
-                                  data['Stock Available']?.toString() ?? 'N/A'),
-                            ],
+                return Card(
+                  elevation: 8,
+                  color: Colors.grey[100],
+                  child: DefaultTextStyle(
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Roboto',
+                      color: Colors.black,
+                    ),
+                    child: Column(
+                      children: [
+                        const Spacer(flex: 2),
+                        Text(data['Name'] ?? 'No name'),
+                        const Spacer(flex: 1),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 4.0,
+                          children: [
+                            const Text('Stock Available:'),
+                            Text(data['Stock Available']?.toString() ?? 'N/A'),
+                          ],
+                        ),
+                        const Spacer(flex: 1),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 4.0,
+                          children: [
+                            const Text('Price [per kg]:'),
+                            Text('Rs. ${data['Price']?.toString() ?? "N/A"}'),
+                          ],
+                        ),
+                        const Spacer(flex: 1),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(50, 25),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14.0, vertical: 10.0),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary,
+                            foregroundColor: Colors.white,
                           ),
-                          const Spacer(flex: 1),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 4.0,
-                            children: [
-                              const Text('Price [per kg]:'),
-                              Text('Rs. ${data['Price']?.toString() ?? "N/A"}'),
-                            ],
+                          onPressed: () => viewDetails(data),
+                          child: const Text(
+                            'View Details',
+                            style: TextStyle(fontSize: 10),
                           ),
-                          const Spacer(flex: 1),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              minimumSize: const Size(50, 25),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14.0, vertical: 10.0),
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.secondary,
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: () => viewDetails(data),
-                            child: const Text(
-                              'View Details',
-                              style: TextStyle(fontSize: 10),
-                            ),
-                          ),
-                          const Spacer(flex: 2),
-                        ],
-                      ),
+                        ),
+                        const Spacer(flex: 2),
+                      ],
                     ),
                   ),
                 );

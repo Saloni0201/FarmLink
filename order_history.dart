@@ -86,19 +86,30 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           } else if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No orders found'));
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '🛍️',
+                    style: TextStyle(fontSize: 40),
+                  ),
+                  Text("You haven’t placed any orders yet."),
+                ],
+              ),
+            );
           }
 
           List<Map<String, dynamic>> orders = snapshot.data!;
 
-          return ListView.builder(
-            itemCount: orders.length,
-            itemBuilder: (context, index) {
-              final order = orders[index];
-              return Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Card(
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: ListView.builder(
+              itemCount: orders.length,
+              itemBuilder: (context, index) {
+                final order = orders[index];
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 8.0),
                   color: Colors.grey[100],
                   elevation: 8.0,
                   shape: RoundedRectangleBorder(
@@ -154,9 +165,9 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                       ],
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         },
       ),

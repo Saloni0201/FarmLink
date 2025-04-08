@@ -21,17 +21,26 @@ class CartScreen extends StatelessWidget {
       ),
       body: cart.isEmpty
           ? Center(
-              child: Text("Your cart is empty",
-                  style: Theme.of(context).textTheme.bodyMedium),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '😔',
+                    style: TextStyle(fontSize: 40),
+                  ),
+                  Text("Your cart is looking a little lonely!",
+                      style: Theme.of(context).textTheme.bodyMedium),
+                ],
+              ),
             )
-          : ListView.builder(
-              itemCount: cart.length,
-              itemBuilder: (context, index) {
-                final cartItem = cart[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  child: Card(
+          : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ListView.builder(
+                itemCount: cart.length,
+                itemBuilder: (context, index) {
+                  final cartItem = cart[index];
+                  return Card(
+                    margin: const EdgeInsets.symmetric(vertical: 8.0),
                     color: Colors.grey[100],
                     elevation: 8.0,
                     shape: RoundedRectangleBorder(
@@ -82,9 +91,9 @@ class CartScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
     );
   }
